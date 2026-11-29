@@ -131,6 +131,21 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
   .sf-form-card{padding:20px}
   .three-day{flex-direction:column;gap:10px}
 }
+.nav-links2{display:flex;gap:4px;margin-left:auto;margin-right:8px}.nav-links2 a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 12px;border-radius:8px}.nav-links2 a:hover{color:var(--neon);background:rgba(0,240,160,.07)}@media(max-width:700px){.nav-links2{display:none}}
+.site-footer{background:var(--bg2);border-top:1px solid var(--border);padding:36px 28px 20px}
+.foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:32px}
+.foot-brand p{font-size:13px;line-height:1.7;color:var(--muted);margin-top:12px;max-width:340px}
+.foot-col h4{font-family:var(--font-head);font-size:15px;letter-spacing:1px;margin-bottom:12px}
+.foot-col a{display:block;color:var(--muted);font-size:13px;text-decoration:none;padding:4px 0;transition:.12s}
+.foot-col a:hover{color:var(--neon)}.foot-col a.steam{color:var(--steam)}
+.foot-bottom{max-width:1200px;margin:28px auto 0;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:32px}
+.foot-brand p{font-size:13px;line-height:1.7;color:var(--muted);margin-top:12px;max-width:340px}
+.foot-col h4{font-family:var(--font-head);font-size:15px;letter-spacing:1px;margin-bottom:12px}
+.foot-col a{display:block;color:var(--muted);font-size:13px;text-decoration:none;padding:4px 0;transition:.12s}
+.foot-col a:hover{color:var(--neon)}.foot-col a.steam{color:var(--steam)}
+.foot-bottom{max-width:1200px;margin:28px auto 0;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -138,6 +153,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 <!-- NAV -->
 <nav class="s-nav">
   <a href="/" class="s-logo">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
+  <div class="nav-links2"><a href="about.html">About</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></div>
   <a href="/" class="nav-back">&#8592; Back to Store</a>
 </nav>
 
@@ -281,8 +297,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 </div>
 
 <!-- FOOTER -->
-<footer class="sf-footer">
-  <a href="/">XPFlex</a> &mdash; SteamFlex is a Steam-exclusive gifting service &middot; &copy; 2026 XPFlex
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div class="foot-brand"><a href="/" class="s-logo">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
+      <p>Steam Wallet top-ups, PSN gift cards, Xbox credits and in-game currency, delivered instantly to your inbox. Own it today, three easy payments.</p></div>
+    <div class="foot-col"><h4>Explore</h4><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="blog.html">Blog</a><a href="steamflex.html" class="steam">SteamFlex</a></div>
+    <div class="foot-col"><h4>Shop</h4><a href="/">All Products</a></div>
+  </div>
+  <div class="foot-bottom"><span id="footer-note">SteamFlex is a Steam-exclusive gifting service &middot; &copy; 2026 XPFlex</span></div>
 </footer>
 
 <script>
@@ -372,6 +394,7 @@ async function submitSteamFlex(){
       body:JSON.stringify(request)
     });
   }catch(e){console.warn('Submit error:',e);}
+  try{fetch(`${SB_URL}/functions/v1/asana-task`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({type:'steamflex',...request})}).catch(()=>{});}catch(e){}
   document.getElementById('sf-form').style.display='none';
   document.getElementById('sf-success').classList.add('show');
 }
