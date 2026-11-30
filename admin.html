@@ -1045,15 +1045,20 @@ function downloadFile(name,text){
 function toCSV(rows){return CSV_COLS.join(',')+'\n'+rows.map(r=>CSV_COLS.map(c=>csvCell(r[c])).join(',')).join('\n');}
 function downloadTemplate(){
   const rows=[
-    {id:'',name:'Steam Gift Card',category:'Gift Cards',platform:'Steam',price:'',options:'$5=1500;$10=3000;$20=6000;$50=15000',stock:'in',icon:'💚',image_url:'',description:'Add funds to any Steam account.',tags:'Instant Delivery,Digital Code,Global',featured:'yes',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
-    {id:'',name:'Elden Ring',category:'Games',platform:'Steam',price:12900,options:'',stock:'in',icon:'⚔️',image_url:'',description:'Open-world action RPG. Steam key.',tags:'Steam Key,Action RPG',featured:'no',discount_type:'pct',discount_value:10,discount_start:'2026-12-01',discount_end:'2026-12-31'},
-    {id:'',name:'Fortnite V-Bucks 2800',category:'In-Game Currency',platform:'Epic Games',price:6500,options:'',stock:'low',stock_qty:12,icon:'🎯',image_url:'',description:'2800 V-Bucks.',tags:'Epic Games,In-Game Currency',featured:'no',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
+    {id:'steam-gift-card',name:'Steam Gift Card',category:'Gift Cards',platform:'Steam',price:'',options:'$5=1700;$10=3400;$20=6800;$50=17000;$100=34000',stock:'in',icon:'💚',image_url:'',description:'Steam Wallet code in US dollars. Choose your value and the code is delivered to your email.',tags:'Digital Code,Instant Delivery,Steam Wallet,USD',featured:'yes',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
+    {id:'example-game-pc',name:'Example Game (PC)',category:'Games',platform:'Steam',price:23800,options:'',stock:'in',icon:'🎮',image_url:'',description:'One or two sentences about the game.',tags:'PC,Steam,Digital Code,Action',featured:'no',discount_type:'pct',discount_value:10,discount_start:'2026-12-01',discount_end:'2026-12-31'},
+    {id:'example-game-ps5',name:'Example Game (PS5)',category:'Games',platform:'PSN',price:23800,options:'',stock:'in',icon:'🎮',image_url:'',description:'One or two sentences about the game.',tags:'PS5,PlayStation,Digital Code,Action',featured:'no',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
+    {id:'example-expansion-pc',name:'Example Game: Expansion (PC)',category:'DLC',platform:'Steam',price:13600,options:'',stock:'in',icon:'😈',image_url:'',description:'Expansion for Example Game. Requires the base game.',tags:'PC,Steam,Digital Code,DLC',featured:'no',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
+    {id:'example-currency-pack',name:'Example Currency Pack',category:'In-Game Currency',platform:'Epic Games',price:6500,options:'',stock:'low',stock_qty:12,icon:'💰',image_url:'',description:'In-game currency pack. Stock limit example: stock_qty turns the limit on.',tags:'Epic Games,In-Game Currency,Digital Code',featured:'no',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
+    {id:'example-upcoming-game-ps5',name:'Example Upcoming Game (PS5)',category:'Games',platform:'PSN',price:20400,options:'',stock:'preorder',preorder_note:'Expected release: 2027',icon:'⏳',image_url:'',description:'Pre-order example: stock = preorder, with a release note.',tags:'PS5,PlayStation,Digital Code,Pre-Order',featured:'no',discount_type:'',discount_value:'',discount_start:'',discount_end:''},
   ];
   const help=[
-    '# HOW TO USE: delete these example rows (and these # lines) before importing. Leave "id" blank for new products; keep the id from an Export to update an existing one.',
+    '# HOW TO USE: delete these example rows and these # lines, then add your own products. Save as CSV and use Import CSV.',
+    '# id: unique, lowercase with dashes, e.g. nioh-3-pc. It is the product\'s permanent label: keep it unchanged, and re-importing the same id UPDATES that product. Leave blank to auto-generate one.',
+    '# Games on PC and PS5: use two rows, named "Game (PC)" with platform Steam and "Game (PS5)" with platform PSN, ids ending -pc and -ps5.',
     '# category: '+CATS.join(' | ')+'   platform: '+PLATS.join(' | ')+'   stock: in | low | out | preorder   featured: yes | no',
-    '# options (optional, for gift-card style products): Label=Price;Label=Price  e.g. $5=1500;$10=3000   (add =out to a label to mark it out of stock: $5=1500=out). When options are used, leave price blank.',
-    '# discount_type: pct | fixed (blank = no discount). Dates are YYYY-MM-DD and optional. stock_qty (optional) turns on the stock limit.'
+    '# price is in rupees (plain number). For gift cards use options instead and leave price blank: Label=Price;Label=Price e.g. $10=3400;$25=8500 (add =out to mark one sold out, e.g. $5=1700=out).',
+    '# discount_type: pct | fixed (blank = no discount). Dates are YYYY-MM-DD and optional. stock_qty (optional) turns on the stock limit. tags: comma separated, e.g. PC,Steam,Digital Code,Action.'
   ].join('\n');
   downloadFile('xpflex-products-template.csv',help+'\n'+toCSV(rows));
 }
@@ -1100,7 +1105,7 @@ async function importProducts(input){
     const qtyRaw=col(r,'stock_qty'); const stockLimit=qtyRaw!==''&&!variants.length;
     const dt=col(r,'discount_type').toLowerCase(), dv=parseFloat(col(r,'discount_value'));
     const discount=(dt==='pct'||dt==='fixed')&&dv>0?{enabled:true,type:dt,value:dv,startDate:col(r,'discount_start'),endDate:col(r,'discount_end')}:null;
-    good.push(dbRow({id:exists?id:('p'+Date.now().toString(36)+idx),name,price,price_max:priceMax,cat,platform:plat,icon:col(r,'icon')||'🎮',img:col(r,'image_url'),
+    good.push(dbRow({id:id||('p'+Date.now().toString(36)+idx),name,price,price_max:priceMax,cat,platform:plat,icon:col(r,'icon')||'🎮',img:col(r,'image_url'),
       description:col(r,'description'),tags:col(r,'tags'),stock:(stockLimit&&parseInt(qtyRaw)===0)?'out':stock,stockLimit,stockQty:stockLimit?parseInt(qtyRaw):null,
       preorderNote:col(r,'preorder_note'),featured:['yes','true','1','y'].includes(col(r,'featured').toLowerCase()),variants,discount}));
   });
