@@ -95,14 +95,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .sf-payment{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:22px}
 .sf-payment-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .bnpl-providers{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.bnpl-option{display:flex;align-items:center;gap:10px;background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:10px 16px;cursor:pointer;transition:.15s;flex:1;min-width:140px}
+.bnpl-option{display:flex;align-items:center;gap:10px;background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:10px 16px;cursor:pointer;transition:.15s;flex:1;min-width:200px}
 .bnpl-option:hover{border-color:rgba(139,92,246,.4)}
 .bnpl-option.selected{border-color:#a78bfa;background:rgba(139,92,246,.08)}
 .bnpl-option input[type=radio]{accent-color:#a78bfa;width:16px;height:16px;flex-shrink:0;cursor:pointer}
 .bnpl-option-label{display:flex;flex-direction:column;gap:3px}
 .bnpl-option-name{font-size:13px;font-weight:600;color:var(--text)}
 .bnpl-option-sub{font-size:11px;color:var(--muted)}
-.bnpl-option img{height:20px;width:auto;max-width:60px;object-fit:contain;background:#fff;border-radius:3px;padding:1px 4px}
+.bnpl-option img{height:40px;width:auto;max-width:120px;object-fit:contain;background:#fff;border-radius:5px;padding:3px 6px}
 .sf-instalment{font-size:12px;color:#a78bfa;margin-top:10px;font-weight:500}
 
 /* SUBMIT */
@@ -131,30 +131,40 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
   .sf-form-card{padding:20px}
   .three-day{flex-direction:column;gap:10px}
 }
-.nav-links2{display:flex;gap:4px;margin-left:auto;margin-right:8px}.nav-links2 a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 12px;border-radius:8px}.nav-links2 a:hover{color:var(--neon);background:rgba(0,240,160,.07)}@media(max-width:700px){.nav-links2{display:none}}
-.site-footer{background:var(--bg2);border-top:1px solid var(--border);padding:36px 28px 20px}
+
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:7px 14px;border-radius:8px;transition:.15s;white-space:nowrap}
+.nav-links a:hover,.nav-links a.on,.nav-links a:focus-visible{color:var(--neon);background:rgba(0,240,160,.07);outline:none}
+@media(max-width:700px){
+  .s-nav{height:auto!important;flex-wrap:wrap;padding:8px 14px!important;row-gap:6px}
+  .s-logo{font-size:20px!important}
+  .nav-links{order:3;flex-basis:100%;justify-content:space-around;margin:0;border-top:1px solid var(--border);padding-top:6px}
+  .nav-links a{padding:7px 6px;font-size:13px}
+}
+
+.site-footer{background:var(--bg2);border-top:1px solid var(--border);padding:36px 28px 20px;text-align:left}
 .foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:32px}
+.foot-brand .s-logo{font-size:44px!important;letter-spacing:4px!important;display:inline-block}
+.foot-brand .s-logo .tagline{font-size:16px!important;letter-spacing:3px!important;margin-top:3px}
 .foot-brand p{font-size:13px;line-height:1.7;color:var(--muted);margin-top:12px;max-width:340px}
-.foot-col h4{font-family:var(--font-head);font-size:15px;letter-spacing:1px;margin-bottom:12px}
+.foot-col h4{font-family:var(--font-head);font-size:15px;letter-spacing:1px;margin-bottom:12px;color:var(--text)}
 .foot-col a{display:block;color:var(--muted);font-size:13px;text-decoration:none;padding:4px 0;transition:.12s}
 .foot-col a:hover{color:var(--neon)}.foot-col a.steam{color:var(--steam)}
 .foot-bottom{max-width:1200px;margin:28px auto 0;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
-.foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:32px}
-.foot-brand p{font-size:13px;line-height:1.7;color:var(--muted);margin-top:12px;max-width:340px}
-.foot-col h4{font-family:var(--font-head);font-size:15px;letter-spacing:1px;margin-bottom:12px}
-.foot-col a{display:block;color:var(--muted);font-size:13px;text-decoration:none;padding:4px 0;transition:.12s}
-.foot-col a:hover{color:var(--neon)}.foot-col a.steam{color:var(--steam)}
-.foot-bottom{max-width:1200px;margin:28px auto 0;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
-.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
+@media(max-width:700px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}.foot-brand .s-logo{font-size:38px!important}.foot-brand .s-logo .tagline{font-size:14px!important}}
+
+.ff label{color:#CBD5E1;margin-bottom:4px}
+.ff input,.ff textarea,.ff select{border:1px solid #334155}
+.ff input:focus,.ff textarea:focus,.ff select:focus{box-shadow:0 0 0 3px rgba(0,240,160,.18)}
 </style>
+<link rel="canonical" href="https://xpflex.com/steamflex"/>
 </head>
 <body>
 
 <!-- NAV -->
 <nav class="s-nav">
   <a href="/" class="s-logo">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
-  <div class="nav-links2"><a href="about.html">About</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></div>
-  <a href="/" class="nav-back">&#8592; Back to Store</a>
+  <div class="nav-links"><a href="/about">About Us</a><a href="/steamflex" class="on">SteamFlex</a><a href="/contact">Contact Us</a></div>
 </nav>
 
 <!-- HERO -->
@@ -271,10 +281,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
       <div class="sf-payment">
         <div class="sf-payment-title">&#128179; Payment — Buy Now, Pay Later</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Select your preferred BNPL provider — a payment link will be sent to your email after we confirm your order.</div>
-        <div class="bnpl-providers" id="sf-bnpl-logos">
-          <div class="bnpl-pill placeholder" id="sf-provider-1">BNPL Partner 1</div>
-          <div class="bnpl-pill placeholder" id="sf-provider-2">BNPL Partner 2</div>
-        </div>
         <!-- BNPL radio selection — populated dynamically from CMS -->
         <div id="sf-bnpl-select" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap"></div>
         <div id="sf-bnpl-error" style="font-size:12px;color:#f43f5e;margin-top:6px;display:none">Please select a payment provider.</div>
@@ -301,13 +307,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
   <div class="foot-grid">
     <div class="foot-brand"><a href="/" class="s-logo">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
       <p>Steam Wallet top-ups, PSN gift cards, Xbox credits and in-game currency, delivered instantly to your inbox. Own it today, three easy payments.</p></div>
-    <div class="foot-col"><h4>Explore</h4><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="blog.html">Blog</a><a href="steamflex.html" class="steam">SteamFlex</a></div>
+    <div class="foot-col"><h4>Explore</h4><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/blog">Blog</a><a href="/steamflex" class="steam">SteamFlex</a></div>
     <div class="foot-col"><h4>Shop</h4><a href="/">All Products</a></div>
   </div>
   <div class="foot-bottom"><span id="footer-note">SteamFlex is a Steam-exclusive gifting service &middot; &copy; 2026 XPFlex</span></div>
 </footer>
 
-<script>
+<script>try{if(/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash);}catch(e){}
+
 const SB_URL='https://pxsajdecyrifqwaonfpy.supabase.co';
 const SB_KEY='sb_publishable_Cym_d_X9P9PsvhM_3KFhZw_bHtyBzXG';
 
@@ -332,10 +339,6 @@ async function loadSFSettings(){
     const logos=(cfg.bnplLogos||[]).filter(Boolean);
     const names=cfg.bnplNames||['Koko','Mint Pay'];
     sfBnplProviders=logos.map((l,i)=>({logo:l,name:names[i]||`Provider ${i+1}`}));
-    const container=document.getElementById('sf-bnpl-logos');
-    if(sfBnplProviders.length){
-      container.innerHTML=sfBnplProviders.map(p=>`<div class="bnpl-pill"><img src="${p.logo}" alt="${p.name}" onerror="this.parentElement.style.display='none'"/></div>`).join('');
-    }
     renderBNPLOptions(sfBnplProviders);
   }catch(e){console.warn('SteamFlex settings:',e);renderBNPLOptions([]);}
 }

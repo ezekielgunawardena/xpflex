@@ -446,9 +446,9 @@ body{background:var(--bg);color:var(--col-body);font-family:var(--font-body);min
 /* BNPL */
 /* BNPL / PAYMENT METHODS ON CARDS */
 .bnpl-strip{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-.bnpl-provider-row{display:flex;align-items:center;gap:7px}
-.bnpl-logo{height:20px;width:auto;max-width:56px;object-fit:contain;border-radius:3px;background:#fff;padding:2px 4px;flex-shrink:0}
-.bnpl-logo-placeholder{height:20px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);border-radius:3px;padding:2px 7px;font-size:10px;font-weight:700;color:#a78bfa;display:flex;align-items:center;flex-shrink:0}
+.bnpl-provider-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.bnpl-logo{height:40px;width:auto;max-width:112px;object-fit:contain;border-radius:5px;background:#fff;padding:3px 6px;flex-shrink:0}
+.bnpl-logo-placeholder{height:40px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);border-radius:3px;padding:2px 7px;font-size:10px;font-weight:700;color:#a78bfa;display:flex;align-items:center;flex-shrink:0}
 .bnpl-instalment{font-size:13px;color:#a78bfa;font-weight:700;white-space:nowrap}
 /* BNPL detail block */
 .bnpl-detail{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2);border-radius:9px;padding:14px 16px;margin:12px 0}
@@ -456,7 +456,7 @@ body{background:var(--bg);color:var(--col-body);font-family:var(--font-body);min
 .bnpl-detail-provider{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(139,92,246,.1)}
 .bnpl-detail-provider:last-child{border-bottom:none}
 .bnpl-detail-left{display:flex;align-items:center;gap:10px}
-.bnpl-detail-logo{height:24px;width:auto;max-width:64px;object-fit:contain;border-radius:4px;background:#fff;padding:2px 5px}
+.bnpl-detail-logo{height:48px;width:auto;max-width:128px;object-fit:contain;border-radius:6px;background:#fff;padding:3px 8px}
 .bnpl-detail-name{font-size:13px;color:var(--text);font-weight:500}
 .bnpl-detail-val{font-family:var(--font-price);font-size:18px;font-weight:700;color:#a78bfa}
 
@@ -581,6 +581,40 @@ body{background:var(--bg);color:var(--col-body);font-family:var(--font-body);min
   .foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}
 }
 @media(max-width:420px){.store-main .pgrid{grid-template-columns:1fr}.store-main .pimg{height:200px}}
+
+/* ══════ nav, footer logo, responsive ══════ */
+html{-webkit-text-size-adjust:100%}
+.s-logo{text-decoration:none}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:12px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:7px 14px;border-radius:8px;transition:.15s;white-space:nowrap}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--col-heading);background:rgba(0,240,160,.07);outline:none}
+.foot-brand .s-logo{font-size:44px;letter-spacing:4px}
+.foot-brand .s-logo .tagline{font-size:16px;letter-spacing:3px;margin-top:3px}
+.store{max-width:1600px}
+.det-body{max-width:1100px;margin:0 auto;padding:26px 28px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px}
+.det-img{height:auto;min-height:240px;aspect-ratio:4/3}
+#sv-detail .breadcrumb,#sv-cart .breadcrumb,#sv-checkout .breadcrumb{max-width:1100px;margin-left:auto;margin-right:auto}
+.breadcrumb .bc-active{max-width:260px}
+@media(min-width:1800px){.store-main .pgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}}
+@media(max-width:860px){
+  .det-body{grid-template-columns:1fr;gap:20px;padding:18px 16px}
+  .f-opt{padding:10px 8px}.pg-num,.pg-arrow{min-width:42px;height:42px}
+  .breadcrumb{padding:12px 16px 4px}
+  .cart-wrap,.ck-wrap{padding:20px 16px}
+  .citem{gap:12px;padding:12px}
+}
+@media(max-width:700px){
+  .s-nav{height:auto;flex-wrap:wrap;padding:8px 14px;row-gap:6px}
+  .s-logo{font-size:20px}
+  .nav-right{margin-left:auto}
+  .nav-links{order:3;flex-basis:100%;justify-content:space-around;margin:0;border-top:1px solid var(--border);padding-top:6px}
+  .nav-links a{padding:7px 6px;font-size:13px}
+  .cart-pill{padding:6px 12px}
+  .banner-wrap{min-height:160px}
+  .foot-brand .s-logo{font-size:38px}
+  .foot-brand .s-logo .tagline{font-size:14px}
+}
+@media(max-width:360px){.cart-label{display:none}}
 </style>
 </head>
 <body>
@@ -616,24 +650,14 @@ body{background:var(--bg);color:var(--col-body);font-family:var(--font-body);min
 <!-- ══════════════ STORE ══════════════ -->
 <div id="screen-store" class="screen active">
   <nav class="s-nav">
-    <div class="nav-left">
-      <div class="s-logo" onclick="storeGo('home');window.scrollTo(0,0)">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></div>
-      <div class="shop-drop" id="shop-drop">
-        <button class="shop-btn" onclick="toggleShopDrop()">Shop <span class="sarr">&#9660;</span></button>
-        <div class="drop-menu">
-          <div class="drop-item" onclick="goStoreSection('Gift Cards');closeShopDrop()">&#127873; Gift Cards</div>
-          <div class="drop-item" onclick="goStoreSection('Games');closeShopDrop()">&#127918; Games</div>
-          <div class="drop-item" onclick="goStoreSection('In-Game Currency');closeShopDrop()">&#128176; In-Game Currency</div>
-          <div class="drop-item" onclick="goStoreSection('DLC');closeShopDrop()">&#128190; DLCs</div>
-          <div class="drop-item" onclick="goStoreSection('Subscription');closeShopDrop()">&#9733; Subscriptions</div>
-          <div class="drop-item" onclick="goStoreSection('');closeShopDrop()" style="border-top:1px solid var(--border);margin-top:4px;padding-top:10px">&#128269; All Products</div>
-        </div>
-      </div>
-      <button class="btn-p nav-cta" onclick="goStoreSection()">Browse Store</button>
-      <a href="steamflex.html" class="btn-steam nav-cta">&#127918; SteamFlex</a>
+    <a class="s-logo" href="/" onclick="event.preventDefault();storeGo('home');window.scrollTo(0,0)">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
+    <div class="nav-links">
+      <a href="/about">About Us</a>
+      <a href="/steamflex">SteamFlex</a>
+      <a href="/contact">Contact Us</a>
     </div>
     <div class="nav-right">
-      <button class="cart-pill" onclick="storeGo('cart')">&#128722; Cart <span class="cbadge" id="cart-count">0</span></button>
+      <button class="cart-pill" onclick="storeGo('cart')" aria-label="Cart">&#128722; <span class="cart-label">Cart</span> <span class="cbadge" id="cart-count">0</span></button>
     </div>
   </nav>
 
@@ -777,10 +801,10 @@ body{background:var(--bg);color:var(--col-body);font-family:var(--font-body);min
       </div>
       <div class="foot-col">
         <h4>Explore</h4>
-        <a href="about.html">About Us</a>
-        <a href="contact.html">Contact Us</a>
-        <a href="blog.html">Blog</a>
-        <a href="steamflex.html" class="steam">SteamFlex</a>
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact Us</a>
+        <a href="/blog">Blog</a>
+        <a href="/steamflex" class="steam">SteamFlex</a>
       </div>
       <div class="foot-col">
         <h4>Shop</h4>
@@ -857,7 +881,7 @@ function discountLabel(p){const d=p.discount;if(!discIsActive(d)||!d.value)retur
 
 // ══ BOOT ══
 window.addEventListener('load',()=>{
-  if(window.location.hash==='#admin'){window.location.href='admin.html';return;}
+  if(window.location.hash==='#admin'){window.location.href='/admin';return;}
   // fire both requests at once: settings + first page of products
   const settingsP=getSettings(['main','design','banner','payment_methods']).catch(()=>({}));
   const pageP=fetchPage().catch(()=>null);
@@ -868,7 +892,7 @@ async function boot(settingsP,pageP){
   settings=s.main||{}; if(s.design) design={...DEFAULT_DESIGN,...s.design};
   bannerSlides=s.banner||[]; paymentMethods=s.payment_methods||[];
   applyDesign(); applySettings();
-  const knock=id=>{const el=document.getElementById(id);if(!el)return;el.addEventListener('dblclick',()=>window.location.href='admin.html');let lt=0;el.addEventListener('touchend',e=>{const now=Date.now();if(now-lt<350){window.location.href='admin.html';e.preventDefault();}lt=now;});};
+  const knock=id=>{const el=document.getElementById(id);if(!el)return;el.addEventListener('dblclick',()=>window.location.href='/admin');let lt=0;el.addEventListener('touchend',e=>{const now=Date.now();if(now-lt<350){window.location.href='/admin';e.preventDefault();}lt=now;});};
   knock('secret-zone'); knock('soon-secret');
   if(settings.comingSoon){
     document.getElementById('screen-soon').classList.add('active');
@@ -1290,10 +1314,6 @@ function stockCountBadge(p){
   return '';
 }
 
-function toggleShopDrop(){document.getElementById('shop-drop').classList.toggle('open');}
-
-function closeShopDrop(){document.getElementById('shop-drop').classList.remove('open');}
-
 function renderCkSum(){
   const sub=cart.reduce((s,x)=>s+(x.price*x.qty),0);
   document.getElementById('ck-order-sum').innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Order Summary</div>`+
@@ -1330,7 +1350,6 @@ function renderCart(){
     <button class="ckbtn" onclick="storeGo('checkout')">Proceed to Checkout &#8594;</button>
   </div>`;
 }
-document.addEventListener('click',e=>{if(!e.target.closest('#shop-drop'))closeShopDrop();});
 
 </script>
 </body>
