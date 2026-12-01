@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>Contact Us | XPFlex</title>
 <meta name="description" content="Questions about an order, SteamFlex or anything else? Get in touch with the XPFlex team."/>
 <link rel="canonical" href="https://xpflex.com/contact"/>
@@ -47,7 +47,9 @@ h2.sec{font-family:var(--font-head);font-size:26px;letter-spacing:1px;margin:36p
   .s-nav{height:auto!important;flex-wrap:wrap;padding:8px 14px!important;row-gap:6px}
   .s-logo{font-size:20px!important}
   .nav-links{order:3;flex-basis:100%;justify-content:space-around;margin:0;border-top:1px solid var(--border);padding-top:6px}
-  .nav-links a{padding:7px 6px;font-size:13px}
+  .nav-links a{padding:12px 6px;font-size:13px}
+  .s-nav{transition:transform .25s ease}
+  .s-nav.compact{transform:translateY(-100%)}
 }
 
 .site-footer{background:var(--bg2);border-top:1px solid var(--border);padding:36px 28px 20px;text-align:left}
@@ -78,11 +80,11 @@ h2.sec{font-family:var(--font-head);font-size:26px;letter-spacing:1px;margin:36p
 .btn-submit:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
 .btn-submit:disabled{opacity:.6;cursor:wait}
 .reply-note{font-size:13px;color:#94a3b8}
-@media(max-width:700px){.frow{grid-template-columns:1fr;gap:0}.submit-row{flex-direction:column;align-items:stretch}.btn-submit{width:100%}.reply-note{text-align:center}}
+@media(max-width:700px){.fld input,.fld select,.fld textarea{font-size:16px}.btn-submit{min-height:48px}.frow{grid-template-columns:1fr;gap:0}.submit-row{flex-direction:column;align-items:stretch}.btn-submit{width:100%}.reply-note{text-align:center}}
 </style></head><body>
 <nav class="s-nav">
   <a href="/" class="s-logo">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
-  <div class="nav-links"><a href="/about">About Us</a><a href="/steamflex">SteamFlex</a><a href="/contact" class="on">Contact Us</a></div>
+  <div class="nav-links"><a href="/about">About Us</a><a href="/steamflex">SteamFlex</a><a href="/codex">Codex</a><a href="/contact" class="on">Contact Us</a></div>
 </nav>
 <main>
 
@@ -113,7 +115,7 @@ h2.sec{font-family:var(--font-head);font-size:26px;letter-spacing:1px;margin:36p
   <div class="foot-grid">
     <div class="foot-brand"><a href="/" class="s-logo">XP<em>FLEX</em><span class="tagline">Don't just Play. Flex.</span></a>
       <p>Steam Wallet top-ups, PSN gift cards, Xbox credits and in-game currency, delivered instantly to your inbox. Own it today, three easy payments.</p></div>
-    <div class="foot-col"><h4>Explore</h4><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/blog">Blog</a><a href="/steamflex" class="steam">SteamFlex</a></div>
+    <div class="foot-col"><h4>Explore</h4><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/codex">Codex</a><a href="/steamflex" class="steam">SteamFlex</a></div>
     <div class="foot-col"><h4>Shop</h4><a href="/">All Products</a></div>
   </div>
   <div class="foot-bottom"><span id="footer-note">&copy; 2026 XPFlex &mdash; All digital codes delivered instantly via email.</span></div>
@@ -127,7 +129,7 @@ fetch(`${SB_URL}/rest/v1/settings?key=eq.main&select=value`,{headers:H()}).then(
   if(s.footer){const n=document.getElementById('footer-note');if(n)n.textContent=s.footer;}
   if(s.email){const e=document.getElementById('contact-email');if(e){e.textContent=s.email;e.href='mailto:'+s.email;e.parentElement.style.display='';}}
 }).catch(()=>{});
-
+(function(){let last=0;const nav=document.querySelector('.s-nav');if(!nav)return;addEventListener('scroll',()=>{const y=scrollY;if(y>120&&y>last+4)nav.classList.add('compact');else if(y<last-4||y<60)nav.classList.remove('compact');last=y;},{passive:true});})();
 function topicChanged(){
   const order=document.getElementById('c-topic').value==='Order help';
   document.getElementById('c-order-wrap').hidden=!order;

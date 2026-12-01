@@ -149,6 +149,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .star-btn:hover{color:#facc15}
 .opt-pill{font-size:10px;padding:1px 7px;border-radius:9px;background:rgba(27,156,255,.12);color:#5bb8ff;border:1px solid rgba(27,156,255,.3);margin-left:6px;font-weight:600;white-space:nowrap}
 @media(max-width:600px){.var-head{display:none}.var-row{grid-template-columns:1fr 1fr 34px}.var-row input:first-child{grid-column:1/-1}.cat-filters input{min-width:0;width:100%}}
+
+.pl-row{display:grid;grid-template-columns:110px 1fr 120px;gap:12px;align-items:center;margin-bottom:10px}
+.pl-name{font-size:13px;font-weight:600}
+.pl-row input{background:#141d2b;border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;font-size:12px;font-family:var(--font-body);outline:none;width:100%}
+.pl-row input:focus{border-color:var(--neon)}
+.pl-prev{background:#080c12;border:1px solid var(--border);border-radius:8px;height:40px;display:flex;align-items:center;justify-content:center;padding:6px}
+.pl-prev img{max-height:24px;max-width:100px;object-fit:contain}
+.pl-prev span{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.pl-row{grid-template-columns:1fr 100px}.pl-name{grid-column:1/-1}}
 </style>
 <script>try{if(/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/\.html$/,'')+location.search+location.hash);}catch(e){} /*CLEAN_URL*/</script>
 </head>
@@ -187,6 +196,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
         <div class="cms-drop-item" onclick="cmsTab('storefront');showStorefrontSection('banner');closeCMSDrops()">&#128444; Banner</div>
         <div class="cms-drop-item" onclick="cmsTab('storefront');showStorefrontSection('design');closeCMSDrops()">&#127912; Design</div>
         <div class="cms-drop-item" onclick="cmsTab('storefront');showStorefrontSection('payments');closeCMSDrops()">&#128179; Payment Methods</div>
+        <div class="cms-drop-item" onclick="cmsTab('storefront');showStorefrontSection('platforms');closeCMSDrops()">&#127918; Platform Logos</div>
         <div class="cms-drop-item" onclick="cmsTab('storefront');showStorefrontSection('sfconfig');closeCMSDrops()">&#127918; SteamFlex</div>
       </div>
       <div class="cms-drop-menu" id="drop-settings" style="pointer-events:all">
@@ -428,7 +438,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
       <div class="toast" id="toast-payments">Payment methods saved.</div>
 
       <div class="fcard">
-        <h3>Configure your accepted payment methods. BNPL methods will show instalment pricing on the storefront — fee is applied silently to the split.</h3>
+        <h3>Configure your accepted payment methods. BNPL methods will show instalment pricing on the storefront — fee is applied silently to the split. Active methods are offered at checkout, and active BNPL methods (with their logos) also appear on the SteamFlex page.</h3>
       </div>
 
       <!-- METHOD LIST -->
@@ -456,7 +466,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
               <label>Logo URL</label>
               <div class="img-guide"><strong>&#128444; Logo guidelines</strong>Recommended: <strong>180 × 60px</strong> &middot; Max: <strong>100KB</strong> &middot; Format: <strong>PNG with transparent background</strong></div>
               <input type="url" id="pm-logo" placeholder="https://..." oninput="previewPMLogo()"/>
-              <div id="pm-logo-preview" style="margin-top:8px;display:none"><img id="pm-logo-img" style="height:32px;background:#fff;border-radius:4px;padding:3px 8px" onerror="this.parentElement.style.display='none'"/></div>
+              <div id="pm-logo-preview" style="margin-top:8px;display:none"><img id="pm-logo-img" style="height:32px;border-radius:4px" onerror="this.parentElement.style.display='none'"/></div>
             </div>
             <div class="cf" id="pm-fee-wrap">
               <label>BNPL Fee (%)</label>
@@ -472,9 +482,20 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
           <button class="bcms" onclick="savePMForm()">Save Payment Method</button>
         </div>
       </div></div>
+      <div id="sf-sec-platforms" style="display:none">
+        <div class="ph"><div class="pt">&#127918; Platform Logos</div></div>
+        <div class="toast" id="toast-platforms">Platform logos saved.</div>
+        <div class="fcard">
+          <h3>Platform logos</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">These replace the platform names (Steam, PSN&hellip;) on product cards, the store filters, product pages and the cart. Leave a field blank to use the built-in logo. If a logo can't load, the platform name is shown instead.</p>
+          <div class="img-guide" style="margin-bottom:16px"><strong>&#128444; Logo guidelines</strong>Transparent PNG or SVG in white or a light colour (the store is dark) &middot; about <strong>120 &times; 40px</strong> &middot; Max <strong>100KB</strong>. Host on Supabase Storage and paste the direct URL.</div>
+          <div id="pl-rows"></div>
+          <button class="bcms" onclick="savePlatformLogos()" style="margin-top:6px">Save Platform Logos</button>
+        </div>
+      </div>
       <div id="sf-sec-sfconfig" style="display:none"><div class="ph">
         <div class="pt">&#127918; SteamFlex Settings</div>
-        <a href="steamflex.html" target="_blank" class="view-store-btn">&#8599; View SteamFlex Page</a>
+        <a href="/steamflex" target="_blank" class="view-store-btn">&#8599; View SteamFlex Page</a>
       </div>
       <div class="toast" id="toast-steamflex">SteamFlex settings saved.</div>
 
@@ -494,40 +515,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
         </div>
       </div>
 
-      <!-- BNPL LOGOS -->
-      <div class="fcard">
-        <h3>BNPL Provider Logos</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">These logos appear in the payment section of the SteamFlex page.</p>
-        <div class="img-guide" style="margin-bottom:14px">
-          <strong>&#128444; Logo guidelines</strong>
-          Recommended: <strong>120 × 40px</strong> (horizontal) &middot; Max: <strong>100KB</strong> &middot; Format: <strong>PNG or WebP with transparent background</strong><br/>
-          Host on Supabase Storage or Imgur and paste the direct URL below
-        </div>
-        <div class="fr2">
-          <div class="cf">
-            <label>Provider 1 Name (e.g. Koko)</label>
-            <input type="text" id="sf-name-1" placeholder="Koko"/>
-          </div>
-          <div class="cf">
-            <label>Provider 2 Name (e.g. Mint Pay)</label>
-            <input type="text" id="sf-name-2" placeholder="Mint Pay"/>
-          </div>
-        </div>
-        <div class="fr2">
-          <div class="cf">
-            <label>Provider 1 Logo URL</label>
-            <input type="url" id="sf-logo-1" placeholder="https://..." oninput="previewSFLogos()"/>
-          </div>
-          <div class="cf">
-            <label>Provider 2 Logo URL</label>
-            <input type="url" id="sf-logo-2" placeholder="https://..." oninput="previewSFLogos()"/>
-          </div>
-        </div>
-        <div id="sf-logo-preview" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:32px;flex-wrap:wrap">
-          <span style="font-size:11px;color:var(--muted)">Logo preview will appear here</span>
-        </div>
-      </div>
-
+      <div class="fcard" style="border-style:dashed"><h3>Payment providers</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6">The BNPL providers and logos shown on the SteamFlex page come from <strong style="color:var(--text)">Storefront &rarr; Payment Methods</strong>. Add or edit a provider there, keep it Active, and it appears here automatically.</p></div>
       <button class="bcms" onclick="saveSFSettings()">Save SteamFlex Settings</button></div>
     </div>
 
@@ -548,11 +537,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
           <div class="cf"><label>Store Name</label><input type="text" id="s-name" value="XPFlex"/></div>
           <div class="cf"><label>Contact Email (shown on the Contact page)</label><input type="email" id="s-email" placeholder="admin@xpflex.com"/></div>
         </div>
-        <div class="fr2">
-          <div class="cf"><label>Currency Symbol</label>
-            <select id="s-currency"><option value="Rs.">LKR (Rs.)</option><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="€">EUR (€)</option></select>
-          </div>
-          <div class="cf"><label>Payment Gateway Note (shown at checkout)</label><input type="text" id="s-pay" placeholder="e.g. PayHere, Stripe, PayPal..."/></div>
+        <div class="cf" style="max-width:260px"><label>Currency Symbol</label>
+          <select id="s-currency"><option value="Rs.">LKR (Rs.)</option><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="€">EUR (€)</option></select>
         </div>
         <div class="cf"><label>Footer Note</label><input type="text" id="s-footer" placeholder="© 2026 XPFlex — All digital codes delivered instantly via email."/></div>
         <button class="bcms" onclick="saveSettings()" style="margin-top:6px">Save Settings</button>
@@ -784,7 +770,6 @@ async function initCMSShell(){
 
   document.getElementById('s-name').value=settings.storeName||'XPFlex';
   document.getElementById('s-email').value=settings.email||'';
-  document.getElementById('s-pay').value=settings.pay||'';
   document.getElementById('s-footer').value=settings.footer||'';
   document.getElementById('s-currency').value=settings.currency||'Rs.';
   const g=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
@@ -1130,7 +1115,6 @@ async function saveSettings(){
   settings={...settings,
     storeName:document.getElementById('s-name').value.trim()||'XPFlex',
     email:document.getElementById('s-email').value.trim(),
-    pay:document.getElementById('s-pay').value.trim(),
     footer:document.getElementById('s-footer').value.trim(),
     currency:document.getElementById('s-currency').value,
     comingSoon:document.getElementById('s-coming-soon')?.checked||false,
@@ -1142,11 +1126,62 @@ async function saveSettings(){
     ogDesc:document.getElementById('s-og-desc')?.value.trim()||'',
     ogImage:document.getElementById('s-og-image')?.value.trim()||'',
   };
-  delete settings.hero; delete settings.sub;
+  delete settings.hero; delete settings.sub; delete settings.pay;
   await setSettingVal('main',settings);
   currency=settings.currency||'Rs.';
   await writeLog('settings','Store settings updated',actorName(),{});
   renderCMSProds(); showCMSToast('toast-settings');
+}
+
+// ══ STOREFRONT SECTIONS ══
+function showStorefrontSection(sec){
+  ['banner','design','payments','platforms','sfconfig'].forEach(s=>{
+    const el=document.getElementById('sf-sec-'+s);
+    if(el) el.style.display=s===sec?'block':'none';
+    const btn=document.getElementById('sfn-'+s);
+    if(btn) btn.classList.toggle('on',s===sec);
+  });
+  if(sec==='payments') loadPaymentMethods();
+  if(sec==='platforms') loadPlatformLogos();
+  if(sec==='sfconfig') loadSFSettingsCMS();
+}
+
+// ══ PLATFORM LOGOS (Steam / PSN / Xbox ... shown as logos on the store) ══
+const DEFAULT_PLAT_LOGOS={'Steam':'https://cdn.simpleicons.org/steam/ffffff','PSN':'https://cdn.simpleicons.org/playstation/ffffff','Xbox':'https://cdn.simpleicons.org/xbox/ffffff','Epic Games':'https://cdn.simpleicons.org/epicgames/ffffff','Nintendo':'https://cdn.simpleicons.org/nintendoswitch/ffffff'};
+let platformLogos={};
+async function loadPlatformLogos(){
+  platformLogos=(await getSettingVal('platform_logos'))||{};
+  document.getElementById('pl-rows').innerHTML=PLATS.map((n,i)=>`<div class="pl-row"><div class="pl-name">${esc(n)}</div>
+    <input type="url" id="pl-${i}" placeholder="${DEFAULT_PLAT_LOGOS[n]?'Built-in logo in use (paste a URL to replace it)':'Paste a logo URL (optional)'}" value="${esc(platformLogos[n]||'')}" oninput="previewPlatformLogo(${i})"/>
+    <div class="pl-prev" id="plp-${i}"></div></div>`).join('');
+  PLATS.forEach((_,i)=>previewPlatformLogo(i));
+}
+function previewPlatformLogo(i){
+  const n=PLATS[i], v=document.getElementById('pl-'+i).value.trim()||DEFAULT_PLAT_LOGOS[n]||'';
+  document.getElementById('plp-'+i).innerHTML=v?`<img src="${esc(v)}" alt="${esc(n)}" onerror="this.outerHTML='<span>${esc(n)}</span>'"/>`:`<span>${esc(n)}</span>`;
+}
+async function savePlatformLogos(){
+  const o={}; PLATS.forEach((n,i)=>{const v=document.getElementById('pl-'+i).value.trim(); if(v) o[n]=v;});
+  await setSettingVal('platform_logos',o); platformLogos=o;
+  await writeLog('settings','Platform logos updated',actorName(),{});
+  showCMSToast('toast-platforms');
+}
+
+// ══ STEAMFLEX (Steam profile only; BNPL logos come from Payment Methods) ══
+async function loadSFSettingsCMS(){
+  try{
+    const cfg=(await getSettingVal('steamflex'))||{};
+    document.getElementById('sf-steam-name').value=cfg.steamName||'';
+    document.getElementById('sf-steam-url').value=cfg.steamUrl||'';
+  }catch(e){console.warn('SF settings load:',e);}
+}
+async function saveSFSettings(){
+  const cfg=(await getSettingVal('steamflex'))||{};
+  cfg.steamName=document.getElementById('sf-steam-name').value.trim()||'XPFlex';
+  cfg.steamUrl=document.getElementById('sf-steam-url').value.trim()||'#';
+  delete cfg.bnplLogos; delete cfg.bnplNames;
+  await setSettingVal('steamflex',cfg);
+  showCMSToast('toast-steamflex');
 }
 
 // ══════ carried over unchanged ══════
@@ -1265,17 +1300,6 @@ function toggleCMSDrop(btn, id){
 
 function closeCMSDrops(){
   document.querySelectorAll('.cms-drop-menu').forEach(m=>m.classList.remove('open'));
-}
-
-function showStorefrontSection(sec){
-  ['banner','design','payments','sfconfig'].forEach(s=>{
-    const el=document.getElementById('sf-sec-'+s);
-    if(el) el.style.display=s===sec?'block':'none';
-    const btn=document.getElementById('sfn-'+s);
-    if(btn) btn.classList.toggle('on',s===sec);
-  });
-  if(sec==='payments') loadPaymentMethods();
-  if(sec==='sfconfig') loadSFSettingsCMS();
 }
 
 function renderAdminsPanel(){
@@ -1507,58 +1531,6 @@ function renderActivityLog(){
   }).join('')}</tbody></table>`;
 }
 
-async function loadSFSettingsCMS(){
-  try{
-    const r=await fetch(`${SB_URL}/rest/v1/settings?key=eq.steamflex&select=value`,{
-      headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}
-    });
-    const d=await r.json();
-    if(!d||!d.length)return;
-    const cfg=d[0].value;
-    if(document.getElementById('sf-steam-name'))document.getElementById('sf-steam-name').value=cfg.steamName||'';
-    if(document.getElementById('sf-steam-url'))document.getElementById('sf-steam-url').value=cfg.steamUrl||'';
-    const logos=cfg.bnplLogos||[];
-    const names=cfg.bnplNames||[];
-    if(document.getElementById('sf-logo-1'))document.getElementById('sf-logo-1').value=logos[0]||'';
-    if(document.getElementById('sf-logo-2'))document.getElementById('sf-logo-2').value=logos[1]||'';
-    if(document.getElementById('sf-name-1'))document.getElementById('sf-name-1').value=names[0]||'Koko';
-    if(document.getElementById('sf-name-2'))document.getElementById('sf-name-2').value=names[1]||'Mint Pay';
-    previewSFLogos();
-  }catch(e){console.warn('SF settings load:',e);}
-}
-
-async function saveSFSettings(){
-  const cfg={
-    steamName:document.getElementById('sf-steam-name')?.value.trim()||'XPFlex',
-    steamUrl:document.getElementById('sf-steam-url')?.value.trim()||'#',
-    bnplLogos:[
-      (document.getElementById('sf-logo-1')?.value||'').trim(),
-      (document.getElementById('sf-logo-2')?.value||'').trim(),
-    ].filter(Boolean),
-    bnplNames:[
-      (document.getElementById('sf-name-1')?.value||'Koko').trim(),
-      (document.getElementById('sf-name-2')?.value||'Mint Pay').trim(),
-    ],
-  };
-  await fetch(`${SB_URL}/rest/v1/settings`,{
-    method:'POST',
-    headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
-    body:JSON.stringify({key:'steamflex',value:cfg})
-  });
-  showCMSToast('toast-steamflex');
-}
-
-function previewSFLogos(){
-  const prev=document.getElementById('sf-logo-preview');if(!prev)return;
-  const l1=(document.getElementById('sf-logo-1')?.value||'').trim();
-  const l2=(document.getElementById('sf-logo-2')?.value||'').trim();
-  const logos=[l1,l2].filter(Boolean);
-  prev.innerHTML=logos.length
-    ?logos.map(l=>`<img src="${l}" style="height:28px;max-width:80px;object-fit:contain;border-radius:6px;background:#fff;padding:3px 8px" onerror="this.style.opacity='.3'"/>`)
-    .join('')+'<span style="font-size:11px;color:var(--muted)">Preview</span>'
-    :'<span style="font-size:11px;color:var(--muted)">Paste logo URLs above to see preview</span>';
-}
-
 async function loadPaymentMethods(){
   const d=await getSettingVal('payment_methods');
   paymentMethods=d||[];
@@ -1580,7 +1552,7 @@ function renderPMList(){
   el.innerHTML=paymentMethods.map((m,i)=>`
     <div class="fcard" style="margin-bottom:10px;padding:16px 20px">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        ${m.logo?`<img src="${m.logo}" style="height:28px;max-width:72px;object-fit:contain;background:#fff;border-radius:4px;padding:2px 6px" onerror="this.style.display='none'"/>`:
+        ${m.logo?`<img src="${m.logo}" style="height:28px;max-width:72px;object-fit:contain;border-radius:4px" onerror="this.style.display='none'"/>`:
         `<div style="background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;color:#a78bfa">${m.name}</div>`}
         <span style="font-weight:600;font-size:14px;flex:1">${m.name}</span>
         <span style="font-size:11px;padding:2px 9px;border-radius:10px;background:${typeColour[m.type]||typeColour.card}">${typeLabel[m.type]||m.type}</span>
