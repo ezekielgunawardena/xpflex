@@ -688,6 +688,14 @@ button,a,label,select{touch-action:manipulation}
 /* keep the platform logo at its own size (not stretched like the product photo) */
 .pimg .plat-tag img.plat-logo{position:static;inset:auto;z-index:auto;width:auto;height:20px;max-width:72px;object-fit:contain}
 @media(max-width:700px){.store-main .pimg .plat-tag img.plat-logo{height:24px}}
+
+/* circular platform badge on product cards */
+.pimg .plat-tag.plat-img{width:32px;height:32px;min-width:0;padding:0;border-radius:50%;justify-content:center}
+.pimg .plat-tag.plat-img img.plat-logo{width:18px;height:18px;max-width:18px;object-fit:contain}
+@media(max-width:700px){
+  .store-main .pimg .plat-tag.plat-img{width:36px;height:36px;padding:0}
+  .store-main .pimg .plat-tag.plat-img img.plat-logo{width:22px;height:22px;max-width:22px}
+}
 </style>
 </head>
 <body>
