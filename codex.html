@@ -6,6 +6,22 @@
 <meta property="og:title" content="Codex | XPFlex"/><meta property="og:description" content="Game guides, gift card tips and deals from the XPFlex team. Coming soon."/>
 <meta property="og:image" content="https://pxsajdecyrifqwaonfpy.supabase.co/storage/v1/object/public/XPFlex%20Logo/OG%20Logo.jpg"/>
 <script>try{if(/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'')+location.search+location.hash);}catch(e){}</script>
+<script>(function(){
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+  var q=[],off=false,ready=false;
+  try{if(localStorage.getItem('xp_no_track')==='1')off=true;}catch(e){}   // staff browsers (admin visited) are not tracked
+  window.xpTrack=function(n,p){if(off)return;if(ready){gtag('event',n,p||{});}else if(q.length<60){q.push([n,p||{}]);}};
+  window.xpGA=function(id){
+    if(ready||off)return;
+    if(!/^G-[A-Z0-9]{6,}$/i.test(id||'')){off=true;q=[];return;}
+    var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);
+    gtag('js',new Date());gtag('config',id,{send_page_view:false});
+    ready=true;q.forEach(function(e){gtag('event',e[0],e[1]);});q=[];
+  };
+  window.xpPV=function(path,title){window.xpTrack('page_view',{page_title:title||document.title,page_location:location.origin+path,page_path:path});};
+  window.xpCur=function(sym){return {'Rs.':'LKR','$':'USD','£':'GBP','€':'EUR'}[sym]||'LKR';};
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
 :root{--neon:#00f0a0;--steam:#1b9cff;--bg:#080c12;--bg2:#0e1520;--bg3:#141d2b;--border:#1e2d42;--text:#e2e8f0;--muted:#64748b;--font-head:'Rajdhani',sans-serif;--font-body:'Barlow',sans-serif}
@@ -109,6 +125,7 @@ const SB_KEY='sb_publishable_Cym_d_X9P9PsvhM_3KFhZw_bHtyBzXG';
 const H=(x={})=>({apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,...x});
 fetch(`${SB_URL}/rest/v1/settings?key=eq.main&select=value`,{headers:H()}).then(r=>r.json()).then(d=>{
   const s=(d&&d[0]&&d[0].value)||{};
+  xpGA(s.gaId); xpPV(location.pathname.replace(/(.)\/$/,'$1'),document.title);
   if(s.footer){const n=document.getElementById('footer-note');if(n)n.textContent=s.footer;}
   if(s.email){const e=document.getElementById('contact-email');if(e){e.textContent=s.email;e.href='mailto:'+s.email;e.parentElement.style.display='';}}
 }).catch(()=>{});

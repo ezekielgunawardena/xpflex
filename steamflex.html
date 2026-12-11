@@ -161,6 +161,22 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .ff input:focus,.ff textarea:focus,.ff select:focus{box-shadow:0 0 0 3px rgba(0,240,160,.18)}
 </style>
 <link rel="canonical" href="https://xpflex.com/steamflex"/>
+<script>(function(){
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+  var q=[],off=false,ready=false;
+  try{if(localStorage.getItem('xp_no_track')==='1')off=true;}catch(e){}   // staff browsers (admin visited) are not tracked
+  window.xpTrack=function(n,p){if(off)return;if(ready){gtag('event',n,p||{});}else if(q.length<60){q.push([n,p||{}]);}};
+  window.xpGA=function(id){
+    if(ready||off)return;
+    if(!/^G-[A-Z0-9]{6,}$/i.test(id||'')){off=true;q=[];return;}
+    var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);
+    gtag('js',new Date());gtag('config',id,{send_page_view:false});
+    ready=true;q.forEach(function(e){gtag('event',e[0],e[1]);});q=[];
+  };
+  window.xpPV=function(path,title){window.xpTrack('page_view',{page_title:title||document.title,page_location:location.origin+path,page_path:path});};
+  window.xpCur=function(sym){return {'Rs.':'LKR','$':'USD','£':'GBP','€':'EUR'}[sym]||'LKR';};
+})();
+</script>
 </head>
 <body>
 
@@ -327,9 +343,11 @@ let sfBnplProviders=[];
 
 async function loadSFSettings(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/settings?key=in.(steamflex,payment_methods)&select=key,value`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});
+    const r=await fetch(`${SB_URL}/rest/v1/settings?key=in.(steamflex,payment_methods,main)&select=key,value`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});
     const rows=await r.json(), map={}; (rows||[]).forEach(x=>map[x.key]=x.value);
     const cfg=map.steamflex||{};
+    xpGA((map.main||{}).gaId); xpPV('/steamflex',document.title);
+    if((map.main||{}).footer){const fn=document.getElementById('footer-note');if(fn)fn.textContent=map.main.footer;}
     const steamUrl=cfg.steamUrl||'#', steamName=cfg.steamName||'XPFlex';
     document.getElementById('sf-steam-name').textContent=steamName;
     document.getElementById('sf-steam-link').textContent=steamUrl==='#'?'Coming soon':steamUrl;
@@ -395,12 +413,14 @@ async function submitSteamFlex(){
       body:JSON.stringify(request)
     });
   }catch(e){console.warn('Submit error:',e);}
+  xpTrack('steamflex_request',{game_name:request.game});
   try{fetch(`${SB_URL}/functions/v1/asana-task`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({type:'steamflex',...request})}).catch(()=>{});}catch(e){}
   document.getElementById('sf-form').style.display='none';
   document.getElementById('sf-success').classList.add('show');
 }
 
 loadSFSettings();
+document.getElementById('sf-form').addEventListener('focusin',()=>xpTrack('steamflex_form_start'),{once:true});
 </script>
 </body>
 </html>

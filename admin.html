@@ -488,7 +488,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
         <div class="fcard">
           <h3>Platform logos</h3>
           <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">These replace the platform names (Steam, PSN&hellip;) on product cards, the store filters, product pages and the cart. Leave a field blank to use the built-in logo. If a logo can't load, the platform name is shown instead.</p>
-          <div class="img-guide" style="margin-bottom:16px"><strong>&#128444; Logo guidelines</strong>Transparent PNG or SVG in white or a light colour (the store is dark) &middot; about <strong>120 &times; 40px</strong> &middot; Max <strong>100KB</strong>. Host on Supabase Storage and paste the direct URL.</div>
+          <div class="img-guide" style="margin-bottom:16px"><strong>&#128444; Logo guidelines</strong>SVG (best) or transparent PNG &middot; <strong>white or a light colour</strong> (the store is dark) &middot; cropped tight to the artwork &middot; square, up to <strong>3:1</strong> wide &middot; PNG at <strong>72px tall</strong> (e.g. 72&times;72 or 216&times;72) &middot; Max <strong>50KB</strong>. Shown <strong>20px</strong> tall (24px on phones). Host on Supabase Storage and paste the direct URL.</div>
           <div id="pl-rows"></div>
           <button class="bcms" onclick="savePlatformLogos()" style="margin-top:6px">Save Platform Logos</button>
         </div>
@@ -541,6 +541,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
           <select id="s-currency"><option value="Rs.">LKR (Rs.)</option><option value="$">USD ($)</option><option value="£">GBP (£)</option><option value="€">EUR (€)</option></select>
         </div>
         <div class="cf"><label>Footer Note</label><input type="text" id="s-footer" placeholder="© 2026 XPFlex — All digital codes delivered instantly via email."/></div>
+        <div class="cf" style="max-width:360px"><label>Google Analytics 4 Measurement ID</label><input type="text" id="s-ga" placeholder="G-XXXXXXXXXX" autocomplete="off" spellcheck="false"/>
+          <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">Leave blank to turn analytics off. Find it in GA4: Admin &rarr; Data streams &rarr; your web stream. Browsers that have opened this admin are excluded from tracking.</div></div>
         <button class="bcms" onclick="saveSettings()" style="margin-top:6px">Save Settings</button>
       </div></div>
       <div id="st-sec-comingsoon" style="display:none"><!-- COMING SOON CONFIG -->
@@ -682,6 +684,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 </div><!-- end screen-cms -->
 
 <script>
+// staff browsers are excluded from analytics
+try{localStorage.setItem('xp_no_track','1');}catch(e){}
+
 // ══ SUPABASE CONFIG ══
 const SB_URL = 'https://pxsajdecyrifqwaonfpy.supabase.co';
 const SB_KEY = 'sb_publishable_Cym_d_X9P9PsvhM_3KFhZw_bHtyBzXG';
@@ -773,7 +778,7 @@ async function initCMSShell(){
   document.getElementById('s-footer').value=settings.footer||'';
   document.getElementById('s-currency').value=settings.currency||'Rs.';
   const g=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
-  g('s-launch-date',settings.launchDate||''); g('s-cs-title',settings.csTitle||''); g('s-cs-sub',settings.csSub||''); g('s-cs-accent',settings.csAccent||'');
+  g('s-ga',settings.gaId||''); g('s-launch-date',settings.launchDate||''); g('s-cs-title',settings.csTitle||''); g('s-cs-sub',settings.csSub||''); g('s-cs-accent',settings.csAccent||'');
   g('s-og-title',settings.ogTitle||''); g('s-og-desc',settings.ogDesc||''); g('s-og-image',settings.ogImage||'');
   const cs=document.getElementById('s-coming-soon'); if(cs) cs.checked=!!settings.comingSoon;
   updateOGPreview();
@@ -1112,10 +1117,13 @@ async function importProducts(input){
 
 // ══ SETTINGS ══
 async function saveSettings(){
+  const ga=document.getElementById('s-ga').value.trim();
+  if(ga&&!/^G-[A-Z0-9]{6,}$/i.test(ga)){alert('The Google Analytics ID should look like G-XXXXXXXXXX (find it in GA4: Admin > Data streams > your web stream).');return;}
   settings={...settings,
     storeName:document.getElementById('s-name').value.trim()||'XPFlex',
     email:document.getElementById('s-email').value.trim(),
     footer:document.getElementById('s-footer').value.trim(),
+    gaId:ga.toUpperCase(),
     currency:document.getElementById('s-currency').value,
     comingSoon:document.getElementById('s-coming-soon')?.checked||false,
     launchDate:document.getElementById('s-launch-date')?.value||'',

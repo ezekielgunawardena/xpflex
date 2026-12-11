@@ -26,6 +26,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Barlow:wght@400;500;600&family=Orbitron:wght@700&family=Exo+2:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <noscript><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Barlow:wght@400;500;600&family=Orbitron:wght@700&family=Exo+2:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/></noscript>
+<script>(function(){
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+  var q=[],off=false,ready=false;
+  try{if(localStorage.getItem('xp_no_track')==='1')off=true;}catch(e){}   // staff browsers (admin visited) are not tracked
+  window.xpTrack=function(n,p){if(off)return;if(ready){gtag('event',n,p||{});}else if(q.length<60){q.push([n,p||{}]);}};
+  window.xpGA=function(id){
+    if(ready||off)return;
+    if(!/^G-[A-Z0-9]{6,}$/i.test(id||'')){off=true;q=[];return;}
+    var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s);
+    gtag('js',new Date());gtag('config',id,{send_page_view:false});
+    ready=true;q.forEach(function(e){gtag('event',e[0],e[1]);});q=[];
+  };
+  window.xpPV=function(path,title){window.xpTrack('page_view',{page_title:title||document.title,page_location:location.origin+path,page_path:path});};
+  window.xpCur=function(sym){return {'Rs.':'LKR','$':'USD','£':'GBP','€':'EUR'}[sym]||'LKR';};
+})();
+</script>
 <style>
 :root{
   --neon:#00f0a0;
@@ -964,6 +980,11 @@ function sendToAsana(payload){
   try{fetch(`${SB_URL}/functions/v1/asana-task`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(payload)}).catch(()=>{});}catch(e){}
 }
 
+// ══ GA4 helpers (no personal data is ever sent) ══
+function gaCur(){return xpCur(currency);}
+function gaItem(p,v,qty,price){return {item_id:p.id,item_name:p.name,item_category:p.cat,item_category2:p.platform,item_variant:v?v.label:undefined,price:Math.round(price!=null?price:(v?+v.price:fromPrice(p))),quantity:qty||1};}
+function gaCart(){return cart.map(i=>({item_id:i.id,item_name:i.name,item_category:i.cat,item_category2:i.platform,item_variant:i.vid||undefined,price:Math.round(i.price),quantity:i.qty}));}
+
 // ══ PRODUCT HELPERS (variants + discounts) ══
 function normProd(p){return {...p,desc:p.description||'',featured:!!p.featured,variants:Array.isArray(p.variants)?p.variants:[],discount:p.discount&&typeof p.discount==='object'?p.discount:null};}
 function hasVars(p){return Array.isArray(p.variants)&&p.variants.length>0;}
@@ -997,6 +1018,7 @@ async function boot(settingsP,pageP){
   settings=s.main||{}; if(s.design) design={...DEFAULT_DESIGN,...s.design};
   bannerSlides=s.banner||[]; paymentMethods=s.payment_methods||[]; platformLogos=s.platform_logos||{};
   applyDesign(); applySettings();
+  xpGA(settings.gaId); xpPV('/','XPFlex Store');
   const knock=id=>{const el=document.getElementById(id);if(!el)return;el.addEventListener('dblclick',()=>window.location.href='/admin');let lt=0;el.addEventListener('touchend',e=>{const now=Date.now();if(now-lt<350){window.location.href='/admin';e.preventDefault();}lt=now;});};
   knock('secret-zone'); knock('soon-secret');
   if(settings.comingSoon){
@@ -1021,6 +1043,7 @@ async function soonSubscribe(){
   const row={email,date:new Date().toLocaleDateString('en-GB'),ts:Date.now()};
   await sbPost('waitlist',row);
   sendToAsana({type:'waitlist',email,date:row.date});
+  xpTrack('waitlist_signup');
   document.getElementById('soon-email').value='';
   document.getElementById('soon-thanks').classList.add('show');
   btn.textContent='Get Early Access';btn.disabled=false;
@@ -1033,6 +1056,10 @@ function storeGo(sub){
   if(sub==='cart')renderCart();
   if(sub==='checkout')renderCkSum();
   window.scrollTo(0,0);
+  const gpath={home:'/',detail:'/product/'+(window.__detId||''),cart:'/cart',checkout:'/checkout',success:'/order-confirmed'}[sub];
+  xpPV(gpath,sub==='detail'?document.getElementById('det-name').textContent:undefined);
+  if(sub==='cart'&&cart.length) xpTrack('view_cart',{currency:gaCur(),value:Math.round(cartTotal()),items:gaCart()});
+  if(sub==='checkout'&&cart.length) xpTrack('begin_checkout',{currency:gaCur(),value:Math.round(cartTotal()),items:gaCart()});
 }
 // Jump to the store section on the home page (optionally with a category pre-selected)
 function goStoreSection(cat){
@@ -1108,7 +1135,7 @@ function applyPrice(){
   st.page=1; loadStore();
 }
 function setSort(v){st.sort=v;st.page=1;loadStore();}
-function onSearch(v){clearTimeout(searchTimer);document.getElementById('f-q-clear').hidden=!v;searchTimer=setTimeout(()=>{st.q=v.trim();st.page=1;loadStore();},320);}
+function onSearch(v){clearTimeout(searchTimer);document.getElementById('f-q-clear').hidden=!v;searchTimer=setTimeout(()=>{st.q=v.trim();st.page=1;loadStore();if(st.q)xpTrack('search',{search_term:st.q});},320);}
 function clearSearch(){const i=document.getElementById('f-q');i.value='';document.getElementById('f-q-clear').hidden=true;clearTimeout(searchTimer);if(st.q){st.q='';st.page=1;loadStore();}i.focus();}
 function clearFilters(){st={...st,q:'',cat:'',plat:'',min:'',max:'',page:1};const i=document.getElementById('f-q');if(i)i.value='';document.getElementById('f-q-clear').hidden=true;loadStore();}
 function goPage(n){const pages=Math.ceil(totalCount/PAGE_SIZE);if(n<1||n>pages||n===st.page)return;st.page=n;loadStore({scroll:true});}
@@ -1133,6 +1160,7 @@ function renderGrid(){
   const g=document.getElementById('shop-grid');
   const from=totalCount?(st.page-1)*PAGE_SIZE+1:0, to=Math.min(st.page*PAGE_SIZE,totalCount);
   document.getElementById('result-count').textContent=totalCount?`${st.q?`Results for “${st.q}”: `:''}Showing ${from}–${to} of ${totalCount} product${totalCount===1?'':'s'}`:(st.q?`No products found for “${st.q}”`:'No products found');
+  if(prods.length) xpTrack('view_item_list',{item_list_id:'store',item_list_name:'Store',items:prods.map((p,i)=>({...gaItem(p,null,1),index:i}))});
   g.innerHTML=prods.length?prods.map(cardHTML).join(''):`<div class="store-empty">No products match these filters.<br/><button class="btn-p" onclick="clearFilters()">Clear filters</button></div>`;
 }
 function renderPager(){
@@ -1207,12 +1235,13 @@ function addCart(id,vid){
     if(p.stockQty<=0){p.stock='out';sbPatch('products',p.id,{stock:'out',stockQty:0});}
     else sbPatch('products',p.id,{stockQty:p.stockQty});
   }
+  xpTrack('add_to_cart',{currency:gaCur(),value:Math.round(price),items:[gaItem(p,v,1,price)]});
   refreshATCButtons();
   showCartToast(p.stock==='preorder'?`${p.name} pre-ordered!`:`${v?p.name+' — '+v.label:p.name} added to cart!`);
 }
 function incCart(key){const ex=cart.find(x=>x.key===key);if(ex){ex.qty++;refreshATCButtons();}}
 function decCart(key){const ex=cart.find(x=>x.key===key);if(!ex)return;ex.qty--;if(ex.qty<=0)cart=cart.filter(x=>x.key!==key);refreshATCButtons();}
-function removeCartItem(key){cart=cart.filter(x=>x.key!==key);refreshATCButtons();renderCart();}
+function removeCartItem(key){const rm=cart.find(x=>x.key===key);if(rm)xpTrack('remove_from_cart',{currency:gaCur(),value:Math.round(rm.price*rm.qty),items:[{item_id:rm.id,item_name:rm.name,price:Math.round(rm.price),quantity:rm.qty}]});cart=cart.filter(x=>x.key!==key);refreshATCButtons();renderCart();}
 function cartQty(key,d){const i=cart.find(x=>x.key===key);if(i){i.qty=Math.max(1,i.qty+d);}refreshATCButtons();renderCart();}
 function updateBadge(){document.getElementById('cart-count').textContent=cart.reduce((s,x)=>s+x.qty,0);}
 
@@ -1220,6 +1249,7 @@ function updateBadge(){document.getElementById('cart-count').textContent=cart.re
 function selectVariant(pid,vid){detSel[pid]=vid;showDetail(pid,true);}
 function showDetail(id,keep){
   const p=pcache[id]; if(!p) return;
+  window.__detId=id;
   const vars=hasVars(p); let v=null;
   if(vars){v=variantOf(p,detSel[id])||[...p.variants].filter(x=>x.stock!=='out').sort((a,b)=>a.price-b.price)[0]||p.variants[0];detSel[id]=v.id;}
   const src=p.img?cloudinaryTransform(p.img,'w_900,f_auto,q_auto'):'';
@@ -1249,7 +1279,7 @@ function showDetail(id,keep){
     else{addBtn.textContent='Add to Cart';addBtn.style.background='';addBtn.style.color='';}
     addBtn.onclick=()=>{addCart(p.id,v?v.id:null);storeGo('cart');};
   }
-  if(!keep) storeGo('detail');
+  if(!keep){xpTrack('view_item',{currency:gaCur(),value:Math.round(ep),items:[gaItem(p,v,1,ep)]});storeGo('detail');}
 }
 
 // ══ CHECKOUT ══
@@ -1266,7 +1296,7 @@ function renderCkPay(total){
     return `<label class="pay-opt${ckPay===m.id?' on':''}"><input type="radio" name="ck-pay" value="${esc(m.id)}"${ckPay===m.id?' checked':''} onchange="selectPay(this.value)"/>${logo}<span class="pay-info"><span class="pay-name">${esc(m.name)}</span><span class="pay-sub">${sub}</span></span></label>`;
   }).join('');
 }
-function selectPay(id){ckPay=id;document.getElementById('ck-pay-err').style.display='none';renderCkPay(cartTotal());}
+function selectPay(id){ckPay=id;{const m=ckMethods().find(x=>x.id===id);if(m)xpTrack('add_payment_info',{currency:gaCur(),value:Math.round(cartTotal()),payment_type:m.name,items:gaCart()});}document.getElementById('ck-pay-err').style.display='none';renderCkPay(cartTotal());}
 async function placeOrder(){
   const name=document.getElementById('ck-name').value.trim();
   const email=document.getElementById('ck-email').value.trim();
@@ -1295,6 +1325,7 @@ async function placeOrder(){
   let ins=await sbInsert('orders',order);             // saved in Supabase
   if(!ins.ok&&ins.status===400){delete order.payment_method;delete order.payment_note;await sbInsert('orders',order);}   // payment columns not added yet
   sendToAsana({type:'order',currency,order:full});    // task created in Asana
+  xpTrack('purchase',{transaction_id:orderId,currency:gaCur(),value:Math.round(sub),payment_type:pm?pm.name:'',items:gaCart()});
   cart=[]; refreshATCButtons(); updateBadge();
   document.getElementById('success-msg').textContent=pm?`Thank you ${name}! We've received your order. We'll email ${email} with the ${pm.name} payment details, and your digital codes are delivered once payment is confirmed.`:`Thank you ${name}! We've received your order. We'll email ${email} with the payment details.`;
   document.getElementById('success-order-id').textContent='Order ID: '+orderId;
