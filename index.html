@@ -1057,7 +1057,7 @@ function storeGo(sub){
   if(sub==='checkout')renderCkSum();
   window.scrollTo(0,0);
   const gpath={home:'/',detail:'/product/'+(window.__detId||''),cart:'/cart',checkout:'/checkout',success:'/order-confirmed'}[sub];
-  xpPV(gpath,sub==='detail'?document.getElementById('det-name').textContent:undefined);
+  xpPV(gpath,sub==='detail'?document.getElementById('det-name').textContent:({home:'XPFlex Store',cart:'Cart | XPFlex',checkout:'Checkout | XPFlex',success:'Order confirmed | XPFlex'}[sub]));
   if(sub==='cart'&&cart.length) xpTrack('view_cart',{currency:gaCur(),value:Math.round(cartTotal()),items:gaCart()});
   if(sub==='checkout'&&cart.length) xpTrack('begin_checkout',{currency:gaCur(),value:Math.round(cartTotal()),items:gaCart()});
 }
